@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  GUEST
+  TRAVELER
+  PREMIUM
+  ADMIN
+  SUPPORT
+}
+
+enum TripStatus {
+  DRAFT
+  PLANNED
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum NotificationType {
+  FLIGHT_DELAY
+  WEATHER_ALERT
+  TRAFFIC
+  BOOKING_REMINDER
+  VISA_UPDATE
+  GATE_CHANGE
+  LOCAL_EVENT
+  TRANSPORT_STRIKE
+}
+
+enum SavedPlaceCategory {
+  WISHLIST
+  COLLECTION
+  FAVORITE
+  VISITED
+}
+
+model User {
+  id                String    @id @default(uuid())
+  name              String
+  email             String    @unique
+  avatar            String?
+  passwordHash      String?
+  role              Role      @default(TRAVELER)
+  preferredLanguage String    @default("en")
+  preferredCurrency String    @default("USD")
+  googleId          String?   @unique
+  githubId          String?   @unique
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  trips         Trip[]
+  notifications Notification[]
+  reviews       Review[]
+  savedPlaces   SavedPlace[]
+}
+
+model Trip {
+  id          String     @id @default(uuid())
+  userId      String
+  destination String
+  startDate   DateTime
+  endDate     DateTime
+  budget      Decimal    @default(0)
+  status      TripStatus @default(DRAFT)
+  aiItinerary Json?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itinerary  Itinerary[]
+  hotels     Hotel[]
+  expenses   Expense[]
+}
+
+model Itinerary {
+  id        String   @id @default(uuid())
+  tripId    String
+  day       Int
+  activity  String
+  startTime DateTime
+  endTime   DateTime
+  location  String
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}
+
+model Hotel {
+  id               String  @id @default(uuid())
+  tripId           String
+  hotelName        String
+  bookingReference String?
+  address          String
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}
+
+model Expense {
+  id       String  @id @default(uuid())
+  tripId   String
+  category String
+  amount   Decimal
+  currency String  @default("USD")
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id      String           @id @default(uuid())
+  userId  String
+  type    NotificationType
+  message String
+  read    Boolean          @default(false)
+  createdAt DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id          String @id @default(uuid())
+  userId      String
+  destination String
+  rating      Int
+  review      String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SavedPlace {
+  id       String             @id @default(uuid())
+  userId   String
+  placeId  String
+  category SavedPlaceCategory @default(WISHLIST)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
