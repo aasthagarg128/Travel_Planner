@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -9,6 +10,17 @@ import { useToast } from '@/components/Toast';
 import { login } from '@/store/authSlice';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (axios.isAxiosError(err)) {
+    const msg = err.response?.data?.message;
+    if (typeof msg === 'string') return msg;
+    if (typeof msg?.message === 'string') return msg.message;
+    if (Array.isArray(msg?.message) && typeof msg.message[0] === 'string') return msg.message[0];
+    if (Array.isArray(msg) && typeof msg[0] === 'string') return msg[0];
+  }
+  return fallback;
+}
+
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
@@ -16,6 +28,8 @@ const loginSchema = z.object({
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
+
+const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
 export function Login() {
   const dispatch = useAppDispatch();
@@ -35,8 +49,8 @@ export function Login() {
       await dispatch(login(data)).unwrap();
       const redirectTo = (location.state as { from?: Location })?.from?.pathname ?? '/dashboard';
       navigate(redirectTo, { replace: true });
-    } catch {
-      showToast('Invalid email or password', 'error');
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Invalid email or password'), 'error');
     }
   };
 
@@ -77,10 +91,10 @@ export function Login() {
 
             <div className="flex gap-2">
               <Button type="button" variant="outline" className="flex-1" asChild>
-                <a href={`${import.meta.env.VITE_API_URL}/api/auth/google`}>Google</a>
+                <a href={`${apiBaseUrl}/api/auth/google`}>Google</a>
               </Button>
               <Button type="button" variant="outline" className="flex-1" asChild>
-                <a href={`${import.meta.env.VITE_API_URL}/api/auth/github`}>GitHub</a>
+                <a href={`${apiBaseUrl}/api/auth/github`}>GitHub</a>
               </Button>
             </div>
 

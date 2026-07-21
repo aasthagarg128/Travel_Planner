@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -8,6 +9,17 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/components/Toast';
 import { register as registerUser } from '@/store/authSlice';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
+
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (axios.isAxiosError(err)) {
+    const msg = err.response?.data?.message;
+    if (typeof msg === 'string') return msg;
+    if (typeof msg?.message === 'string') return msg.message;
+    if (Array.isArray(msg?.message) && typeof msg.message[0] === 'string') return msg.message[0];
+    if (Array.isArray(msg) && typeof msg[0] === 'string') return msg[0];
+  }
+  return fallback;
+}
 
 const registerSchema = z
   .object({
@@ -39,8 +51,8 @@ export function Register() {
     try {
       await dispatch(registerUser(data)).unwrap();
       navigate('/dashboard', { replace: true });
-    } catch {
-      showToast('Could not create account. Try a different email.', 'error');
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Could not create account. Please try again.'), 'error');
     }
   };
 

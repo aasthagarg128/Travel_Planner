@@ -6,9 +6,11 @@ import {
   HttpStatus,
   Post,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
-import { Request } from 'express';
+import { ConfigService } from '@nestjs/config';
+import { Request, Response } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { UsersService } from '../users/users.service';
 import { AuthService } from './auth.service';
@@ -26,6 +28,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly usersService: UsersService,
+    private readonly config: ConfigService,
   ) {}
 
   @Post('register')
@@ -71,8 +74,8 @@ export class AuthController {
 
   @UseGuards(GoogleAuthGuard)
   @Get('google/callback')
-  googleCallback(@Req() req: Request) {
-    return req.user;
+  async googleCallback(@Req() req: Request, @Res() res: Response) {
+    await this.completeOAuthLogin(req, res);
   }
 
   @UseGuards(GithubAuthGuard)
@@ -83,7 +86,18 @@ export class AuthController {
 
   @UseGuards(GithubAuthGuard)
   @Get('github/callback')
-  githubCallback(@Req() req: Request) {
-    return req.user;
+  async githubCallback(@Req() req: Request, @Res() res: Response) {
+    await this.completeOAuthLogin(req, res);
+  }
+
+  private async completeOAuthLogin(req: Request, res: Response) {
+    const user = req.user as { id: string; email: string; role: string };
+    const tokens = await this.authService.login(user);
+    const frontendUrl = this.config.get<string>('frontendUrl');
+    const params = new URLSearchParams({
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+    });
+    res.redirect(`${frontendUrl}/oauth-callback?${params}`);
   }
 }

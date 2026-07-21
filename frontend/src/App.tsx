@@ -10,6 +10,7 @@ import { ForgotPassword } from '@/pages/public/ForgotPassword';
 import { Landing } from '@/pages/public/Landing';
 import { Login } from '@/pages/public/Login';
 import { NotFound } from '@/pages/public/NotFound';
+import { OAuthCallback } from '@/pages/public/OAuthCallback';
 import { Pricing } from '@/pages/public/Pricing';
 import { PrivacyPolicy } from '@/pages/public/PrivacyPolicy';
 import { Register } from '@/pages/public/Register';
@@ -51,6 +52,7 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/oauth-callback" element={<OAuthCallback />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/about" element={<About />} />

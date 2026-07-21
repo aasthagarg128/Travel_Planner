@@ -43,6 +43,37 @@ export class AuthService {
     return this.issueTokens(user.id, user.email, user.role);
   }
 
+  async findOrCreateOAuthUser(
+    provider: 'google' | 'github',
+    profile: { id: string; name: string; email?: string; avatar?: string },
+  ) {
+    const idField = provider === 'google' ? 'googleId' : 'githubId';
+
+    const existing = await this.prisma.user.findFirst({
+      where: { OR: [{ [idField]: profile.id }, ...(profile.email ? [{ email: profile.email }] : [])] },
+    });
+
+    if (existing) {
+      if (!existing[idField]) {
+        return this.prisma.user.update({ where: { id: existing.id }, data: { [idField]: profile.id } });
+      }
+      return existing;
+    }
+
+    if (!profile.email) {
+      throw new UnauthorizedException(`${provider} account has no email on file`);
+    }
+
+    return this.prisma.user.create({
+      data: {
+        name: profile.name,
+        email: profile.email,
+        avatar: profile.avatar,
+        [idField]: profile.id,
+      },
+    });
+  }
+
   async refresh(userId: string, email: string, role: string, refreshToken: string) {
     const valid = await this.tokenStore.validate(userId, refreshToken);
     if (!valid) throw new UnauthorizedException('Refresh token revoked or expired');
