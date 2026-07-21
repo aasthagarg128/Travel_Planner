@@ -17,6 +17,23 @@ function gradientFor(query: string) {
   return GRADIENTS[hash];
 }
 
+// Curated real photos for well-known destinations, shown immediately without
+// needing a Pixabay API key. Anything not matched here still tries Pixabay,
+// then falls back to the gradient card below.
+const CURATED_PHOTOS: [string, string][] = [
+  ['paris', 'photo-1511739001486-6bfe10ce785f'],
+  ['tokyo', 'photo-1513407030348-c983a97b98d8'],
+  ['bali', 'photo-1555400038-63f5ba517a47'],
+  ['new york', 'photo-1496588152823-86ff7695e68f'],
+  ['cape town', 'photo-1606799955515-85468ee78c26'],
+];
+
+function curatedPhotoFor(query: string): string | null {
+  const q = query.toLowerCase();
+  const match = CURATED_PHOTOS.find(([key]) => q.includes(key));
+  return match ? `https://images.unsplash.com/${match[1]}?w=800&q=80&auto=format&fit=crop` : null;
+}
+
 interface DestinationImageProps {
   query: string;
   className?: string;
@@ -35,10 +52,12 @@ export function DestinationImage({ query, className, showLabel = true }: Destina
     return <div className={cn('animate-pulse bg-slate-200 dark:bg-slate-800', className)} />;
   }
 
-  if (data?.url) {
+  const photoUrl = data?.url ?? curatedPhotoFor(query);
+
+  if (photoUrl) {
     return (
       <div className={cn('relative overflow-hidden', className)}>
-        <img src={data.url} alt={query} className="h-full w-full object-cover" loading="lazy" />
+        <img src={photoUrl} alt={query} className="h-full w-full object-cover" loading="lazy" />
         {showLabel && (
           <span className="absolute bottom-2 left-2 rounded-md bg-black/50 px-2 py-1 text-xs font-medium text-white">
             {query}
