@@ -11,6 +11,10 @@ import { buildCorsOrigins } from '../dist/cors-origins';
 // Vercel keeps warm function instances alive between invocations, so caching
 // the bootstrapped Nest app here avoids re-initializing it on every request.
 const expressApp = express();
+// Vercel terminates TLS at its edge proxy and forwards plain HTTP with
+// X-Forwarded-Proto set; without this Express (and passport's OAuth
+// callback URL construction) sees every request as http://.
+expressApp.set('trust proxy', 1);
 let bootstrapped: Promise<void> | null = null;
 
 async function bootstrap(): Promise<void> {
