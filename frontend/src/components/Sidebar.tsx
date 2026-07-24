@@ -9,7 +9,7 @@ export interface SidebarLink {
 
 export function Sidebar({ links }: { links: SidebarLink[] }) {
   return (
-    <aside className="hidden w-60 shrink-0 border-r border-slate-200 p-4 dark:border-slate-800 md:block">
+    <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-white/70 p-4 backdrop-blur dark:border-slate-800 dark:bg-slate-950/70 md:block">
       <nav className="flex flex-col gap-1">
         {links.map(({ label, to, icon: Icon }) => (
           <NavLink

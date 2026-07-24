@@ -14,6 +14,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
+import { AppBackground } from '@/components/AppBackground';
 import { Navbar } from '@/components/Navbar';
 import { Sidebar, type SidebarLink } from '@/components/Sidebar';
 import { useAuth } from '@/hooks/useAuth';
@@ -39,6 +40,7 @@ export function DashboardLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <AppBackground />
       <Navbar user={user} />
       <div className="flex flex-1">
         <Sidebar links={links} />
