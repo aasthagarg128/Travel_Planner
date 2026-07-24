@@ -5,6 +5,9 @@ export interface RestaurantSearchParams {
   price?: string;
   openNow?: boolean;
   dietary?: string;
+  lat?: number;
+  lng?: number;
+  radiusMeters?: number;
 }
 
 export const restaurantsService = {

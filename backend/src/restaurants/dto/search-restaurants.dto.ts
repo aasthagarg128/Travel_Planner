@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsIn, IsLatitude, IsLongitude, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class SearchRestaurantsDto {
   @IsOptional()
@@ -18,4 +18,23 @@ export class SearchRestaurantsDto {
   @IsOptional()
   @IsIn(['vegetarian', 'vegan', 'halal', 'jain'])
   dietary?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @IsLatitude()
+  lat?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @IsLongitude()
+  lng?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(100)
+  @Max(50000)
+  radiusMeters?: number;
 }
