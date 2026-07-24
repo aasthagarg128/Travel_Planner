@@ -1,11 +1,13 @@
 const LIGHT_BG_PHOTO =
   'https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?w=1920&q=70&auto=format&fit=crop';
+const DARK_BG_PHOTO =
+  'https://images.unsplash.com/photo-1435777902907-6ff2bafa0829?w=1920&q=70&auto=format&fit=crop';
 
 /**
  * A theme-aware backdrop shared by the public and dashboard layouts.
  * Light mode: a vibrant, colorful travel photo (hot air balloons) under a
- * soft white scrim. Dark mode: a colorful multi-hue gradient mesh instead of
- * a photo, for a livelier feel without ever competing with foreground cards.
+ * light scrim. Dark mode: a colorful aurora photo with a multi-hue gradient
+ * mesh layered on top, for a livelier feel without competing with cards.
  */
 export function AppBackground() {
   return (
@@ -14,12 +16,19 @@ export function AppBackground() {
         src={LIGHT_BG_PHOTO}
         alt=""
         aria-hidden="true"
-        className="h-full w-full object-cover opacity-20 dark:opacity-0"
+        className="h-full w-full object-cover opacity-35 dark:hidden"
       />
-      <div className="absolute inset-0 bg-white/75 dark:bg-transparent" />
+      <div className="absolute inset-0 bg-white/55 dark:hidden" />
 
+      <img
+        src={DARK_BG_PHOTO}
+        alt=""
+        aria-hidden="true"
+        className="hidden h-full w-full object-cover opacity-35 dark:block"
+      />
+      <div className="absolute inset-0 hidden bg-slate-950/55 dark:block" />
       <div
-        className="absolute inset-0 hidden opacity-60 dark:block"
+        className="absolute inset-0 hidden opacity-45 dark:block"
         style={{
           backgroundImage:
             'radial-gradient(circle at 8% 12%, rgba(99,102,241,0.55), transparent 42%),' +
