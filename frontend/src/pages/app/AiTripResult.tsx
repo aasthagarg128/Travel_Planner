@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Compass, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -20,11 +20,17 @@ interface ItineraryHotel {
   pricePerNight: number;
 }
 
+interface AlternateDestination {
+  name: string;
+  reason: string;
+}
+
 interface ItineraryData {
   destination: string;
   days: ItineraryDay[];
   hotels: ItineraryHotel[];
   packingList: string[];
+  alternateDestinations?: AlternateDestination[];
   mocked?: boolean;
   provider?: string;
 }
@@ -251,6 +257,24 @@ export function AiTripResult() {
               </ul>
             </CardContent>
           </Card>
+
+          {shown.alternateDestinations && shown.alternateDestinations.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Compass className="h-4 w-4 text-primary" /> You might also consider
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-3 sm:grid-cols-3">
+                {shown.alternateDestinations.map((alt, i) => (
+                  <div key={i} className="rounded-md border border-slate-200 p-3 dark:border-slate-800">
+                    <p className="text-sm font-semibold">{alt.name}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{alt.reason}</p>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
 
           {editing && (
             <div className="flex justify-end gap-2">

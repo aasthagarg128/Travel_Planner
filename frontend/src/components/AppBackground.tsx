@@ -1,21 +1,33 @@
-const BACKGROUND_PHOTO =
-  'https://images.unsplash.com/photo-1448518340475-e3c680e9b4be?w=1920&q=70&auto=format&fit=crop';
+const LIGHT_BG_PHOTO =
+  'https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?w=1920&q=70&auto=format&fit=crop';
 
 /**
- * A subtle, fixed photo backdrop shared by the public and dashboard layouts.
- * Heavily muted so it reads as texture rather than a loud photo, keeping
- * foreground text and cards fully legible in both themes.
+ * A theme-aware backdrop shared by the public and dashboard layouts.
+ * Light mode: a vibrant, colorful travel photo (hot air balloons) under a
+ * soft white scrim. Dark mode: a colorful multi-hue gradient mesh instead of
+ * a photo, for a livelier feel without ever competing with foreground cards.
  */
 export function AppBackground() {
   return (
-    <div className="fixed inset-0 -z-10 overflow-hidden">
+    <div className="fixed inset-0 -z-10 overflow-hidden bg-white dark:bg-slate-950">
       <img
-        src={BACKGROUND_PHOTO}
+        src={LIGHT_BG_PHOTO}
         alt=""
         aria-hidden="true"
-        className="h-full w-full object-cover opacity-[0.06] dark:opacity-[0.14]"
+        className="h-full w-full object-cover opacity-20 dark:opacity-0"
       />
-      <div className="absolute inset-0 bg-white/90 dark:bg-slate-950/85" />
+      <div className="absolute inset-0 bg-white/75 dark:bg-transparent" />
+
+      <div
+        className="absolute inset-0 hidden opacity-60 dark:block"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 8% 12%, rgba(99,102,241,0.55), transparent 42%),' +
+            'radial-gradient(circle at 88% 8%, rgba(236,72,153,0.45), transparent 42%),' +
+            'radial-gradient(circle at 12% 88%, rgba(20,184,166,0.4), transparent 42%),' +
+            'radial-gradient(circle at 92% 85%, rgba(251,146,60,0.45), transparent 42%)',
+        }}
+      />
     </div>
   );
 }

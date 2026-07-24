@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DestinationImage } from '@/components/DestinationImage';
+import { DestinationFactCard } from '@/components/DestinationFactCard';
 
 const destinations = ['Paris', 'Tokyo', 'Bali', 'New York', 'Cape Town'];
 
@@ -45,12 +45,13 @@ export function Landing() {
 
       <div className="mx-auto max-w-6xl px-6 py-16">
         <section>
-          <h2 className="mb-6 text-center text-2xl font-semibold">Popular destinations</h2>
+          <h2 className="mb-1 text-center text-2xl font-semibold">Popular destinations</h2>
+          <p className="mb-6 text-center text-sm text-muted-foreground">
+            Click a destination for a fun fact.
+          </p>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
             {destinations.map((d) => (
-              <Card key={d} className="overflow-hidden">
-                <DestinationImage query={d} className="h-32 w-full" />
-              </Card>
+              <DestinationFactCard key={d} destination={d} className="h-32" />
             ))}
           </div>
         </section>

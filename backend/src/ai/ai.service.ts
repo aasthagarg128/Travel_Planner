@@ -24,10 +24,14 @@ export class AiService {
             'no markdown code fences, no commentary before or after, and never truncate the JSON: ' +
             '{"destination": string, "startDate": string, "endDate": string, "budgetEstimate": number, ' +
             '"days": [{"day": number, "activities": string[]}], ' +
-            '"hotels": [{"name": string, "pricePerNight": number}], "packingList": string[]}. ' +
+            '"hotels": [{"name": string, "pricePerNight": number}], "packingList": string[], ' +
+            '"alternateDestinations": [{"name": string, "reason": string}]}. ' +
             'Each activity bullet must be a fuller 1-2 sentence description — what it is, roughly when in the day to do it, ' +
-            'and a practical tip — not a terse 3-word label. Keep bullets concise enough that the whole JSON response fits ' +
-            'well within the token budget; it is more important that the JSON is complete and valid than maximally detailed.',
+            'and a practical tip — not a terse 3-word label. For alternateDestinations, suggest 3 other places total — ' +
+            'a mix of easy nearby add-on trips and alternative destinations that suit a similar budget, season, and ' +
+            'interests as the requested trip — each with a one-sentence reason it fits. Keep bullets concise enough ' +
+            'that the whole JSON response fits well within the token budget; it is more important that the JSON is ' +
+            'complete and valid than maximally detailed.',
         },
         { role: 'user', content: this.buildItineraryPrompt(dto) },
       ],
@@ -139,6 +143,20 @@ export class AiService {
       ],
       hotels: [{ name: 'Recommended Central Hotel', pricePerNight: Math.round(dto.budget / 10) }],
       packingList: ['Passport', 'Weather-appropriate clothing', 'Phrasebook / translation app'],
+      alternateDestinations: [
+        {
+          name: `A day trip from ${dto.destination}`,
+          reason: 'A nearby town or natural landmark makes an easy add-on if you have an extra day to spare.',
+        },
+        {
+          name: 'A similar-budget alternative',
+          reason: `Worth comparing against ${dto.destination} if you want similar experiences at a comparable cost.`,
+        },
+        {
+          name: 'A same-season alternative',
+          reason: 'Consider this if you want comparable weather and activities without a very different flight cost.',
+        },
+      ],
       mocked: true,
     };
   }
