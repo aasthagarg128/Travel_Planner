@@ -1,7 +1,7 @@
 const LIGHT_BG_PHOTO =
   'https://images.unsplash.com/photo-1507608869274-d3177c8bb4c7?w=1920&q=70&auto=format&fit=crop';
 const DARK_BG_PHOTO =
-  'https://images.unsplash.com/photo-1435777902907-6ff2bafa0829?w=1920&q=70&auto=format&fit=crop';
+  'https://images.unsplash.com/photo-1533955153796-2ac030a3c052?w=1920&q=70&auto=format&fit=crop';
 
 /**
  * A theme-aware backdrop shared by the public and dashboard layouts.
